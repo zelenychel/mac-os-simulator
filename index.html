@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>macOS Simulator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* Фоновые обои в стиле macOS */
+        body {
+            background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            overflow: hidden;
+            user-select: none;
+        }
+        /* Стили для плавного увеличения иконок в Dock */
+        .dock-icon {
+            transition: transform 0.2s ease;
+        }
+        .dock-icon:hover {
+            transform: scale(1.3) translateY(-10px);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen font-sans relative text-white">
+
+    <header class="w-full h-6 bg-black/20 backdrop-blur-md fixed top-0 left-0 z-50 flex justify-between items-center px-4 text-xs font-medium border-b border-white/10">
+        <div class="flex items-center gap-4">
+            <span class="cursor-pointer hover:opacity-80 text-sm"></span>
+            <span class="cursor-pointer font-bold">Finder</span>
+            <span class="hidden md:inline cursor-pointer">Файл</span>
+            <span class="hidden md:inline cursor-pointer">Правка</span>
+            <span class="hidden md:inline cursor-pointer">Вид</span>
+            <span class="hidden md:inline cursor-pointer">Переход</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="cursor-pointer">⚡️ 100%</span>
+            <span class="cursor-pointer">🌐 Wi-Fi</span>
+            <span id="clock" class="cursor-pointer">Суб 21:57</span>
+        </div>
+    </header>
+
+    <div id="win-terminal" class="absolute top-20 left-20 w-[500px] h-[300px] bg-[#1c1c1e]/95 backdrop-blur-xl rounded-lg shadow-2xl border border-white/10 flex flex-col hidden z-10">
+        <div class="h-7 bg-[#2c2c2e] rounded-t-lg flex items-center px-3 relative cursor-move" onmousedown="dragWindow(event, 'win-terminal')">
+            <div class="flex gap-1.5 absolute left-3">
+                <button onclick="closeWindow('win-terminal')" class="w-3 h-3 rounded-full bg-[#ff5f56] hover:bg-[#ff5f56]/80 flex items-center justify-center text-[8px] text-black font-bold">×</button>
+                <button class="w-3 h-3 rounded-full bg-[#ffbd2e]"></button>
+                <button class="w-3 h-3 rounded-full bg-[#27c93f]"></button>
+            </div>
+            <div class="w-full text-center text-xs text-gray-400 font-normal">Terminal — bash</div>
+        </div>
+        <div class="p-3 flex-1 font-mono text-xs text-green-400 overflow-y-auto">
+            <p>Last login: Sat May 30 21:57:04 on ttys001</p>
+            <p class="mt-1">macbook-pro:~ user$ <span class="text-white animate-pulse">|</span></p>
+        </div>
+    </div>
+
+    <div id="win-notes" class="absolute top-32 left-40 w-[400px] h-[350px] bg-[#f4f5f6] rounded-lg shadow-2xl border border-black/10 flex flex-col hidden text-black z-10">
+        <div class="h-7 bg-[#e1e2e3] rounded-t-lg flex items-center px-3 relative cursor-move" onmousedown="dragWindow(event, 'win-notes')">
+            <div class="flex gap-1.5 absolute left-3">
+                <button onclick="closeWindow('win-notes')" class="w-3 h-3 rounded-full bg-[#ff5f56] flex items-center justify-center text-[8px] text-black font-bold">×</button>
+                <button class="w-3 h-3 rounded-full bg-[#ffbd2e]"></button>
+                <button class="w-3 h-3 rounded-full bg-[#27c93f]"></button>
+            </div>
+            <div class="w-full text-center text-xs text-gray-600 font-semibold">Заметки</div>
+        </div>
+        <textarea class="p-4 flex-1 bg-[#fdfdfd] outline-none resize-none text-sm leading-relaxed" placeholder="Новая заметка..."></textarea>
+    </div>
+
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 h-16 bg-white/10 backdrop-blur-2xl rounded-2xl px-3 flex items-center gap-3 border border-white/20 shadow-xl z-50">
+        <div onclick="toggleWindow('win-terminal')" class="dock-icon w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center text-2xl cursor-pointer shadow-md" title="Терминал">
+            💻
+        </div>
+        <div onclick="toggleWindow('win-notes')" class="dock-icon w-12 h-12 bg-yellow-400 rounded-xl flex items-center justify-center text-2xl cursor-pointer shadow-md" title="Заметки">
+            📝
+        </div>
+        <div class="h-10 w-[1px] bg-white/20 mx-1"></div>
+        <div class="dock-icon w-12 h-12 bg-gray-500/50 rounded-xl flex items-center justify-center text-2xl cursor-pointer" title="Корзина">
+            🗑️
+        </div>
+    </div>
+
+    <script>
+        // Функция живых часов (формат: Сб 21:57)
+        function updateClock() {
+            const now = new Date();
+            const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+            const timeString = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('clock').innerText = `${days[now.getDay()]} ${timeString}`;
+        }
+        setInterval(updateClock, 1000);
